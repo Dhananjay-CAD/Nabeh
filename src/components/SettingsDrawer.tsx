@@ -184,9 +184,21 @@ export default function SettingsDrawer(p: Props) {
                   <option value="screenpipe">Screenpipe (advanced, separate app)</option>
                 </select>
                 {s.source === "mic" && (
-                  <span className="mt-1 block text-xs opacity-50">
-                    Tip: use speakers instead of headphones so it can hear the other side of the call too.
-                  </span>
+                  <>
+                    <label className="mt-3 block text-xs opacity-60" htmlFor="speech-language">
+                      Speech recognition language (optional)
+                    </label>
+                    <input
+                      id="speech-language"
+                      className={field}
+                      value={s.lang}
+                      onChange={(e) => set("lang", e.target.value)}
+                      placeholder="e.g. en-US, ar-EG, fr-FR"
+                    />
+                    <span className="mt-1 block text-xs opacity-50">
+                      Leave blank to use your browser language. Use speakers instead of headphones so it can hear the other side of the call too.
+                    </span>
+                  </>
                 )}
               </div>
 

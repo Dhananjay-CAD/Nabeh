@@ -19,6 +19,8 @@ export class MicListener {
   private n = 0;
   error: string | null = null;
 
+  constructor(private lang = "") {}
+
   start() {
     if (this.running) return;
     if (!micSupported()) {
@@ -29,7 +31,7 @@ export class MicListener {
     const rec: Recognition = new Ctor();
     rec.continuous = true;
     rec.interimResults = false;
-    rec.lang = navigator.language || "en-US";
+    rec.lang = this.lang || navigator.language || "en-US";
     rec.onresult = (e: any) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
