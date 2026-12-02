@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Moon, Settings2, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import SettingsDrawer from "@/components/SettingsDrawer";
@@ -49,7 +49,16 @@ export default function Home() {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const ago = (t: number | null) => (t ? `${Math.max(0, Math.round((now - t) / 1000))}s ago` : "never");
+  const ago = (t: number | null) => {
+    if (t==null) return "never";
+
+    const secs = Math.max(0, Math.round((now - t) / 1000));
+    
+    if (secs >= 60) {
+      return `${Math.floor(secs / 60)}m ago`;
+    }
+    return `${secs}s ago`;
+  };
 
   // Quiet one-line hint shown only while the canvas has no whisper.
   const hint =
@@ -78,6 +87,7 @@ export default function Home() {
         : { color: "#F59E0B", title: status.reason };
 
   return (
+    <MotionConfig reducedMotion="user">
     <motion.main
       className="relative flex h-screen w-screen items-center justify-center overflow-hidden"
       initial={false}
@@ -85,7 +95,7 @@ export default function Home() {
       transition={{ duration: 0.6, ease: EASE }}
     >
       {/* Whisper */}
-      <div className="max-w-2xl px-8 text-center">
+      <div className="max-w-2xl px-8 text-center" aria-live="polite">
         <AnimatePresence mode="wait">
           {loop.whisper && (
             <motion.p
@@ -195,5 +205,6 @@ export default function Home() {
         ]}
       />
     </motion.main>
+    </MotionConfig>
   );
 }
