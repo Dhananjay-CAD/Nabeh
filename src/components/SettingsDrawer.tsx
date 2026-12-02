@@ -32,6 +32,7 @@ interface Props {
 export default function SettingsDrawer(p: Props) {
   const [devices, setDevices] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const [languageDraft, setLanguageDraft] = useState(p.settings.lang);
 
   useEffect(() => {
     if (p.open && p.settings.source === "screenpipe") listAudioDevices().then(setDevices);
@@ -39,6 +40,14 @@ export default function SettingsDrawer(p: Props) {
 
   const s = p.settings;
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => p.setSettings((prev) => ({ ...prev, [k]: v }));
+
+  useEffect(() => setLanguageDraft(s.lang), [s.lang]);
+
+  const saveLanguage = () => {
+    const lang = languageDraft.trim();
+    setLanguageDraft(lang);
+    if (lang !== s.lang) set("lang", lang);
+  };
 
   const panel = p.dark ? "bg-[#111113] text-[#FAFAFA] border-white/10" : "bg-white text-[#18181B] border-black/10";
   const field = `w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500/30 ${
@@ -191,8 +200,15 @@ export default function SettingsDrawer(p: Props) {
                     <input
                       id="speech-language"
                       className={field}
-                      value={s.lang}
-                      onChange={(e) => set("lang", e.target.value)}
+                      value={languageDraft}
+                      onChange={(e) => setLanguageDraft(e.target.value)}
+                      onBlur={saveLanguage}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          saveLanguage();
+                          e.currentTarget.blur();
+                        }
+                      }}
                       placeholder="e.g. en-US, ar-EG, fr-FR"
                     />
                     <span className="mt-1 block text-xs opacity-50">
